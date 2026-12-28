@@ -81,7 +81,10 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                 {
                     var monthDate = now.AddMonths(-i);
                     var monthPayments = allPayments.Where(p => p.PaymentDate.Month == monthDate.Month && p.PaymentDate.Year == monthDate.Year).Sum(p => p.Amount);
-                    var monthExpenses = allMaintenance.Where(m => m.ResolvedAt.HasValue && m.ResolvedAt.Value.Month == monthDate.Month && m.ResolvedAt.Value.Year == monthDate.Year).Sum(m => m.RepairCost);
+                    var monthExpenses = allMaintenance.Where(m => {
+                        var expenseDate = m.ResolvedAt ?? m.CreatedAt;
+                        return expenseDate.Month == monthDate.Month && expenseDate.Year == monthDate.Year;
+                    }).Sum(m => m.RepairCost);
 
                     model.MonthlyCashFlow.Add(new MonthlyCashFlowItem
                     {
