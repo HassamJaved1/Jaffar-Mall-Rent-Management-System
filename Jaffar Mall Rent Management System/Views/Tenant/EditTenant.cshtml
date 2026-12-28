@@ -1,6 +1,6 @@
 @model Jaffar_Mall_Rent_Management_System.Models.Tenant
 @{
-    ViewData["Title"] = "ant";
+    ViewData["Title"] = "Edit Tenant";
 }
 
 <header class="w-full bg-background-light dark:bg-background-dark border-b border-border-dark shrink-0 z-10">
@@ -48,23 +48,42 @@
                             <span class="text-slate-700 dark:text-white text-sm font-medium">Description / Notes</span>
                             <textarea id="Description" class="w-full rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all resize-none" placeholder="Enter any additional details..." rows="4">@Model.Description</textarea>
                         </label>
-                        <label class="flex flex-col gap-1.5 w-full">
-                            <span class="text-slate-700 dark:text-white text-sm font-medium">Update ID Card Picture</span>
-                            <div class="flex items-center justify-center w-full">
-                                <label for="IdCardImage" class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 dark:hover:bg-bray-800 dark:bg-[#111418] hover:bg-slate-100 dark:border-border-dark dark:hover:border-slate-500 dark:hover:bg-surface-dark transition-all">
-                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                                        <span class="material-symbols-outlined text-slate-500 dark:text-text-secondary mb-2">cloud_upload</span>
-                                        <p class="mb-2 text-sm text-slate-500 dark:text-text-secondary"><span class="font-semibold">Click to upload</span> or drag and drop</p>
-                                        <p class="text-xs text-slate-500 dark:text-text-secondary">PNG, JPG or JPEG (MAX. 5MB)</p>
-                                    </div>
-                                    <input id="IdCardImage" type="file" class="hidden" accept="image/*" />
-                                </label>
-                            </div>
-                            <div id="imagePreview" class="mt-3 @(string.IsNullOrEmpty(Model.IdCardImageUrl) ? "hidden" : "")">
-                                <p class="text-xs text-slate-500 mb-1">Preview:</p>
-                                <img id="previewImg" src="@(Model.IdCardImageUrl ?? "#")" alt="ID Card Preview" class="h-40 rounded-lg border border-slate-200 dark:border-border-dark object-contain" />
-                            </div>
-                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <label class="flex flex-col gap-1.5 w-full">
+                                <span class="text-slate-700 dark:text-white text-sm font-medium">Update ID Card Front Side</span>
+                                <div class="flex items-center justify-center w-full">
+                                    <label for="IdCardImage" class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 dark:bg-[#111418] hover:bg-slate-100 dark:border-border-dark dark:hover:border-slate-500 dark:hover:bg-surface-dark transition-all">
+                                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <span class="material-symbols-outlined text-slate-500 dark:text-text-secondary mb-2">cloud_upload</span>
+                                            <p class="mb-2 text-sm text-slate-500 dark:text-text-secondary"><span class="font-semibold">Upload Front</span> or drag & drop</p>
+                                            <p class="text-xs text-slate-500 dark:text-text-secondary">PNG, JPG, JPEG, WEBP (MAX. 5MB)</p>
+                                        </div>
+                                        <input id="IdCardImage" type="file" class="hidden" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                                    </label>
+                                </div>
+                                <div id="imagePreview" class="mt-3 @(string.IsNullOrEmpty(Model.IdCardImageUrl) ? "hidden" : "")">
+                                    <p class="text-xs text-slate-500 mb-1">Front Preview:</p>
+                                    <img id="previewImg" src="@(Model.IdCardImageUrl ?? "#")" alt="ID Card Front Preview" class="h-40 rounded-lg border border-slate-200 dark:border-border-dark object-contain" />
+                                </div>
+                            </label>
+                            <label class="flex flex-col gap-1.5 w-full">
+                                <span class="text-slate-700 dark:text-white text-sm font-medium">Update ID Card Back Side</span>
+                                <div class="flex items-center justify-center w-full">
+                                    <label for="IdCardBackImage" class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 dark:bg-[#111418] hover:bg-slate-100 dark:border-border-dark dark:hover:border-slate-500 dark:hover:bg-surface-dark transition-all">
+                                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <span class="material-symbols-outlined text-slate-500 dark:text-text-secondary mb-2">cloud_upload</span>
+                                            <p class="mb-2 text-sm text-slate-500 dark:text-text-secondary"><span class="font-semibold">Upload Back</span> or drag & drop</p>
+                                            <p class="text-xs text-slate-500 dark:text-text-secondary">PNG, JPG, JPEG, WEBP (MAX. 5MB)</p>
+                                        </div>
+                                        <input id="IdCardBackImage" type="file" class="hidden" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                                    </label>
+                                </div>
+                                <div id="backImagePreview" class="mt-3 @(string.IsNullOrEmpty(Model.IdCardBackImageUrl) ? "hidden" : "")">
+                                    <p class="text-xs text-slate-500 mb-1">Back Preview:</p>
+                                    <img id="previewBackImg" src="@(Model.IdCardBackImageUrl ?? "#")" alt="ID Card Back Preview" class="h-40 rounded-lg border border-slate-200 dark:border-border-dark object-contain" />
+                                </div>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -99,18 +118,26 @@
             const fileInput = document.getElementById('IdCardImage');
             const previewContainer = document.getElementById('imagePreview');
             const previewImg = document.getElementById('previewImg');
+            const backFileInput = document.getElementById('IdCardBackImage');
+            const backPreviewContainer = document.getElementById('backImagePreview');
+            const previewBackImg = document.getElementById('previewBackImg');
 
-            fileInput.addEventListener('change', function() {
-                const file = this.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        previewImg.src = e.target.result;
-                        previewContainer.classList.remove('hidden');
+            function bindPreview(input, container, img) {
+                input.addEventListener('change', function() {
+                    const file = this.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            img.src = e.target.result;
+                            container.classList.remove('hidden');
+                        }
+                        reader.readAsDataURL(file);
                     }
-                    reader.readAsDataURL(file);
-                }
-            });
+                });
+            }
+
+            bindPreview(fileInput, previewContainer, previewImg);
+            bindPreview(backFileInput, backPreviewContainer, previewBackImg);
 
             btnSave.addEventListener('click', async (e) => {
                 e.preventDefault();
@@ -120,6 +147,7 @@
                 const name = document.getElementById('Name').value;
                 const phone = document.getElementById('Phone_No').value;
                 const idCardImage = fileInput.files[0];
+                const idCardBackImage = backFileInput.files[0];
 
                 // Simple Validation
                 if (!name || !phone) {
@@ -139,6 +167,9 @@
                 formData.append('Country', document.getElementById('Country').value);
                 if (idCardImage) {
                     formData.append('idCardImage', idCardImage);
+                }
+                if (idCardBackImage) {
+                    formData.append('idCardBackImage', idCardBackImage);
                 }
 
                 // UI Feedback: Loading State

@@ -1,6 +1,7 @@
 using Jaffar_Mall_Rent_Management_System.Models;
 using Jaffar_Mall_Rent_Management_System.Models.ViewModels;
 using Jaffar_Mall_Rent_Management_System.Services;
+using Jaffar_Mall_Rent_Management_System.Utilities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Jaffar_Mall_Rent_Management_System.Controllers
@@ -48,38 +49,55 @@ namespace Jaffar_Mall_Rent_Management_System.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> AddTenant([FromForm] Tenant tenant, IFormFile? idCardImage)
+        public async Task<IActionResult> AddTenant([FromForm] Tenant tenant, IFormFile? idCardImage, IFormFile? idCardBackImage)
         {
-            if (idCardImage != null)
+            if (idCardImage == null || idCardBackImage == null)
             {
-                try
-                {
-                    string uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "id_cards");
-                    if (!Directory.Exists(uploadsFolder))
-                    {
-                        Directory.CreateDirectory(uploadsFolder);
-                    }
-
-                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + idCardImage.FileName;
-                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await idCardImage.CopyToAsync(fileStream);
-                    }
-
-                    tenant.IdCardImageUrl = "/uploads/id_cards/" + uniqueFileName;
-                }
-                catch (Exception ex)
-                {
-                    return BackendResponse<bool>.Failure("Error saving ID Card image: " + ex.Message, 500)
-                                                .ToActionResult();
-                }
+                return BackendResponse<bool>.Failure("Both front and back ID Card images are mandatory.", 400)
+                                            .ToActionResult();
             }
-            else
+
+            var frontValidation = FileUploadHelper.ValidateAndSanitize(idCardImage, FileUploadHelper.ImageExtensions);
+            if (!frontValidation.IsValid)
             {
-                 return BackendResponse<bool>.Failure("ID Card image is mandatory.", 400)
-                                                .ToActionResult();
+                return BackendResponse<bool>.Failure("Front ID Card: " + frontValidation.ErrorMessage, 400)
+                                            .ToActionResult();
+            }
+
+            var backValidation = FileUploadHelper.ValidateAndSanitize(idCardBackImage, FileUploadHelper.ImageExtensions);
+            if (!backValidation.IsValid)
+            {
+                return BackendResponse<bool>.Failure("Back ID Card: " + backValidation.ErrorMessage, 400)
+                                            .ToActionResult();
+            }
+
+            try
+            {
+                string uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "id_cards");
+                if (!Directory.Exists(uploadsFolder))
+                {
+                    Directory.CreateDirectory(uploadsFolder);
+                }
+
+                string frontFilePath = Path.Combine(uploadsFolder, frontValidation.SafeFileName);
+                using (var frontStream = new FileStream(frontFilePath, FileMode.Create))
+                {
+                    await idCardImage.CopyToAsync(frontStream);
+                }
+
+                string backFilePath = Path.Combine(uploadsFolder, backValidation.SafeFileName);
+                using (var backStream = new FileStream(backFilePath, FileMode.Create))
+                {
+                    await idCardBackImage.CopyToAsync(backStream);
+                }
+
+                tenant.IdCardImageUrl = "/uploads/id_cards/" + frontValidation.SafeFileName;
+                tenant.IdCardBackImageUrl = "/uploads/id_cards/" + backValidation.SafeFileName;
+            }
+            catch (Exception ex)
+            {
+                return BackendResponse<bool>.Failure("Error saving ID Card images: " + ex.Message, 500)
+                                            .ToActionResult();
             }
 
             var response = await _tenantServices.AddTenantAsync(tenant);
@@ -107,7 +125,7 @@ namespace Jaffar_Mall_Rent_Management_System.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditTenant([FromForm] Tenant tenant, IFormFile? idCardImage)
+        public async Task<IActionResult> EditTenant([FromForm] Tenant tenant, IFormFile? idCardImage, IFormFile? idCardBackImage)
         {
             var existingTenant = await _tenantServices.GetTenantByIdAsync(tenant.Id);
             if (existingTenant == null)
@@ -115,35 +133,72 @@ namespace Jaffar_Mall_Rent_Management_System.Controllers
                 return BackendResponse<bool>.Failure("Tenant not found.", 404).ToActionResult();
             }
 
+            string uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "id_cards");
+
             if (idCardImage != null)
             {
+                var validation = FileUploadHelper.ValidateAndSanitize(idCardImage, FileUploadHelper.ImageExtensions);
+                if (!validation.IsValid)
+                {
+                    return BackendResponse<bool>.Failure("Front ID Card: " + validation.ErrorMessage, 400).ToActionResult();
+                }
+
                 try
                 {
-                    string uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "id_cards");
                     if (!Directory.Exists(uploadsFolder))
                     {
                         Directory.CreateDirectory(uploadsFolder);
                     }
 
-                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + idCardImage.FileName;
-                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
+                    string filePath = Path.Combine(uploadsFolder, validation.SafeFileName);
                     using (var fileStream = new FileStream(filePath, FileMode.Create))
                     {
                         await idCardImage.CopyToAsync(fileStream);
                     }
 
-                    tenant.IdCardImageUrl = "/uploads/id_cards/" + uniqueFileName;
+                    tenant.IdCardImageUrl = "/uploads/id_cards/" + validation.SafeFileName;
                 }
                 catch (Exception ex)
                 {
-                    return BackendResponse<bool>.Failure("Error saving ID Card image: " + ex.Message, 500).ToActionResult();
+                    return BackendResponse<bool>.Failure("Error saving front ID Card image: " + ex.Message, 500).ToActionResult();
                 }
             }
             else
             {
-                // Preserve existing image if no new one is uploaded
                 tenant.IdCardImageUrl = existingTenant.IdCardImageUrl;
+            }
+
+            if (idCardBackImage != null)
+            {
+                var validation = FileUploadHelper.ValidateAndSanitize(idCardBackImage, FileUploadHelper.ImageExtensions);
+                if (!validation.IsValid)
+                {
+                    return BackendResponse<bool>.Failure("Back ID Card: " + validation.ErrorMessage, 400).ToActionResult();
+                }
+
+                try
+                {
+                    if (!Directory.Exists(uploadsFolder))
+                    {
+                        Directory.CreateDirectory(uploadsFolder);
+                    }
+
+                    string filePath = Path.Combine(uploadsFolder, validation.SafeFileName);
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await idCardBackImage.CopyToAsync(fileStream);
+                    }
+
+                    tenant.IdCardBackImageUrl = "/uploads/id_cards/" + validation.SafeFileName;
+                }
+                catch (Exception ex)
+                {
+                    return BackendResponse<bool>.Failure("Error saving back ID Card image: " + ex.Message, 500).ToActionResult();
+                }
+            }
+            else
+            {
+                tenant.IdCardBackImageUrl = existingTenant.IdCardBackImageUrl;
             }
 
             var response = await _tenantServices.UpdateTenantAsync(tenant);

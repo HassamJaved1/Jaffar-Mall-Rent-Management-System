@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Add New Property";
 }
 
@@ -9,7 +9,7 @@
             <p class="text-slate-500 dark:text-text-secondary text-sm mt-1">Fill in the details below to list a new rental unit.</p>
         </div>
         <div class="flex gap-3">
-            <button type="button" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-border-dark text-slate-700 dark:text-white font-bold text-sm hover:bg-slate-100 dark:hover:bg-surface-dark transition-colors">
+            <button type="button" onclick="if (document.referrer && document.referrer.startsWith(window.location.origin)) { window.history.back(); } else { window.location.href = '@Url.Action("Index", "Property")'; }" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-border-dark text-slate-700 dark:text-white font-bold text-sm hover:bg-slate-100 dark:hover:bg-surface-dark transition-colors">
                 Cancel
             </button>
             <button id="btnSaveProperty" class="px-5 py-2 rounded-lg bg-primary hover:bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-500/20 transition-all flex items-center gap-2">
@@ -51,16 +51,16 @@
                     <div class="flex flex-col gap-5">
                         <label class="flex flex-col gap-1.5 w-full">
                             <span class="text-slate-700 dark:text-white text-sm font-medium">Address</span>
-                            <input id="propAddress" class="w-full rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="e.g. 123 Main St" type="text" />
+                            <input id="propAddress" value="GT Rd (N-5), Jada, Jhelum, 49600" class="w-full rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="GT Rd (N-5), Jada, Jhelum, 49600" type="text" />
                         </label>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <label class="flex flex-col gap-1.5">
                                 <span class="text-slate-700 dark:text-white text-sm font-medium">City</span>
-                                <input id="propCity" class="w-full rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="New York" type="text" />
+                                <input id="propCity" value="Jhelum" class="w-full rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="Jhelum" type="text" />
                             </label>
                             <label class="flex flex-col gap-1.5">
                                 <span class="text-slate-700 dark:text-white text-sm font-medium">Country</span>
-                                <input id="propCountry" class="w-full rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="United States" type="text" />
+                                <input id="propCountry" value="Pakistan" class="w-full rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="Pakistan" type="text" />
                             </label>
                         </div>
                     </div>
@@ -75,12 +75,12 @@
                             <span class="text-slate-700 dark:text-white text-sm font-medium">Property Type</span>
                             <div class="relative">
                                 <select id="propType" class="w-full appearance-none rounded-lg border border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-[#111418] text-slate-900 dark:text-white px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all">
-                                    <option>Apartment</option>
+                                    <option>Commercial</option>
                                     <option>Single Family House</option>
                                     <option>Condo</option>
                                     <option>Townhouse</option>
-                                    <option>Commercial</option>
                                     <option>Industrial</option>
+                                    <option>Apartment</option>
                                 </select>
                                 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span>
                             </div>
@@ -144,8 +144,9 @@
 
                     if (response.ok && result.code === 200) {
                         alert(result.message);
-                        // Optional: clear form
-                        // document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+                        // Clear all fields to prevent accidental duplicate entries
+                        document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+                        document.getElementById('propType').selectedIndex = 0;
                     } else {
                         alert(`Error: ${result.message || 'Something went wrong'}`);
                     }

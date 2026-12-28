@@ -1,5 +1,6 @@
 using Jaffar_Mall_Rent_Management_System.Models;
 using Jaffar_Mall_Rent_Management_System.Repositories;
+using Jaffar_Mall_Rent_Management_System.Utilities;
 using Microsoft.AspNetCore.Http;
 
 namespace Jaffar_Mall_Rent_Management_System.Services
@@ -21,9 +22,10 @@ namespace Jaffar_Mall_Rent_Management_System.Services
             {
                 await _documentRepository.CreateTableIfNotExistsAsync();
 
-                if (file == null || file.Length == 0)
+                var validation = FileUploadHelper.ValidateAndSanitize(file, FileUploadHelper.DocumentExtensions);
+                if (!validation.IsValid)
                 {
-                    return BackendResponse<bool>.Failure("Please select a valid file to upload.", 400);
+                    return BackendResponse<bool>.Failure(validation.ErrorMessage, 400);
                 }
 
                 // Ensure the uploads directory exists
@@ -33,9 +35,7 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                     Directory.CreateDirectory(uploadsFolder);
                 }
 
-                // Generate unique filename to avoid overriding
-                string uniqueFileName = Guid.NewGuid().ToString() + "_" + file.FileName;
-                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+                string filePath = Path.Combine(uploadsFolder, validation.SafeFileName);
 
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
@@ -46,7 +46,7 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                 {
                     Description = description,
                     TenantId = tenantId,
-                    FilePath = "/uploads/receipts/" + uniqueFileName,
+                    FilePath = "/uploads/receipts/" + validation.SafeFileName,
                     UploadedAt = DateTime.UtcNow
                 };
 

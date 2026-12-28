@@ -55,13 +55,14 @@ namespace Jaffar_Mall_Rent_Management_System.Repositories
                 try {
                     await connection.ExecuteAsync("ALTER TABLE tenants ADD COLUMN IF NOT EXISTS email VARCHAR(255);");
                     await connection.ExecuteAsync("ALTER TABLE tenants ADD COLUMN IF NOT EXISTS id_card_image_url VARCHAR(500);");
+                    await connection.ExecuteAsync("ALTER TABLE tenants ADD COLUMN IF NOT EXISTS id_card_back_image_url VARCHAR(500);");
                 } catch { }
 
                 const string sql = @"
                 INSERT INTO tenants
-                    (name, description, phone_no, email, card_number, address, city, country, id_card_image_url, created_at, updated_at)
+                    (name, description, phone_no, email, card_number, address, city, country, id_card_image_url, id_card_back_image_url, created_at, updated_at)
                 VALUES
-                    (@Name, @Description, @Phone_No, @Email, @CardNumber, @Address, @City, @Country, @IdCardImageUrl, @CreatedAt, @UpdatedAt)
+                    (@Name, @Description, @Phone_No, @Email, @CardNumber, @Address, @City, @Country, @IdCardImageUrl, @IdCardBackImageUrl, @CreatedAt, @UpdatedAt)
                 RETURNING id";
 
                 var parameters = new
@@ -75,6 +76,7 @@ namespace Jaffar_Mall_Rent_Management_System.Repositories
                     City = tenant.City,
                     Country = tenant.Country,
                     IdCardImageUrl = tenant.IdCardImageUrl,
+                    IdCardBackImageUrl = tenant.IdCardBackImageUrl,
                     CreatedAt = tenant.CreatedAt,
                     UpdatedAt = tenant.UpdatedAt
                 };
@@ -115,6 +117,7 @@ namespace Jaffar_Mall_Rent_Management_System.Repositories
                     city AS ""City"",
                     country AS ""Country"",
                     id_card_image_url AS ""IdCardImageUrl"",
+                    id_card_back_image_url AS ""IdCardBackImageUrl"",
                     created_at AS ""CreatedAt"",
                     updated_at AS ""UpdatedAt""
                 FROM tenants
@@ -168,6 +171,7 @@ namespace Jaffar_Mall_Rent_Management_System.Repositories
                     city AS ""City"",
                     country AS ""Country"",
                     id_card_image_url AS ""IdCardImageUrl"",
+                    id_card_back_image_url AS ""IdCardBackImageUrl"",
                     created_at AS ""CreatedAt"",
                     updated_at AS ""UpdatedAt""
                 FROM tenants
@@ -204,6 +208,7 @@ namespace Jaffar_Mall_Rent_Management_System.Repositories
                     city AS ""City"",
                     country AS ""Country"",
                     id_card_image_url AS ""IdCardImageUrl"",
+                    id_card_back_image_url AS ""IdCardBackImageUrl"",
                     created_at AS ""CreatedAt"",
                     updated_at AS ""UpdatedAt""
                 FROM tenants
@@ -244,6 +249,7 @@ namespace Jaffar_Mall_Rent_Management_System.Repositories
                     city = @City,
                     country = @Country,
                     id_card_image_url = @IdCardImageUrl,
+                    id_card_back_image_url = @IdCardBackImageUrl,
                     updated_at = @UpdatedAt
                 WHERE id = @Id";
 
@@ -259,6 +265,7 @@ namespace Jaffar_Mall_Rent_Management_System.Repositories
                     City = tenant.City,
                     Country = tenant.Country,
                     IdCardImageUrl = tenant.IdCardImageUrl,
+                    IdCardBackImageUrl = tenant.IdCardBackImageUrl,
                     UpdatedAt = tenant.UpdatedAt
                 };
 

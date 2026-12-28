@@ -61,6 +61,19 @@ namespace Jaffar_Mall_Rent_Management_System.Services
             }
         }
 
+        public async Task<BackendResponse<IEnumerable<Maintenance>>> GetMaintenanceByPropertyIdAsync(long propertyId)
+        {
+            try
+            {
+                var list = await _maintenanceRepository.GetByPropertyIdAsync(propertyId);
+                return new BackendResponse<IEnumerable<Maintenance>> { Data = list, Message = "Retrieved successfully.", Code = 200 };
+            }
+            catch (Exception ex)
+            {
+                return new BackendResponse<IEnumerable<Maintenance>> { Data = null!, Message = $"Failed to retrieve records: {ex.Message}", Code = 500 };
+            }
+        }
+
         public async Task<BackendResponse<Maintenance?>> GetMaintenanceByIdAsync(long id)
         {
             try

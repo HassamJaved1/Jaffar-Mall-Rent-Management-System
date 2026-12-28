@@ -149,10 +149,10 @@ namespace Jaffar_Mall_Rent_Management_System.Controllers
             };
 
             // Fetch maintenance history for this property
-            var maintenanceResult = await _maintenanceServices.GetAllMaintenanceAsync();
+            var maintenanceResult = await _maintenanceServices.GetMaintenanceByPropertyIdAsync(id);
             if (maintenanceResult.Data != null)
             {
-                viewModel.MaintenanceHistory = maintenanceResult.Data.Where(m => m.PropertyId == id).OrderByDescending(m => m.CreatedAt);
+                viewModel.MaintenanceHistory = maintenanceResult.Data;
             }
 
             if (leases != null)

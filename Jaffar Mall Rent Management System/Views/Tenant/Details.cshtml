@@ -47,25 +47,49 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-slate-200 dark:border-border-dark flex flex-col">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">ID Card Picture</h3>
-                <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-border-dark rounded-lg overflow-hidden p-2 min-h-[200px]">
-                    @if (!string.IsNullOrEmpty(Model.Tenant.IdCardImageUrl))
-                    {
-                        <a href="@Model.Tenant.IdCardImageUrl" target="_blank" class="w-full h-full block group relative">
-                            <img src="@Model.Tenant.IdCardImageUrl" alt="ID Card" class="w-full h-full object-contain rounded-md" />
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                <span class="material-symbols-outlined text-white text-3xl">zoom_in</span>
+            <div class="bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-slate-200 dark:border-border-dark flex flex-col gap-4">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">ID Card Pictures</h3>
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 dark:text-text-secondary uppercase tracking-wider mb-1.5">Front Side</p>
+                    <div class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-border-dark rounded-lg overflow-hidden p-2 min-h-[140px]">
+                        @if (!string.IsNullOrEmpty(Model.Tenant.IdCardImageUrl))
+                        {
+                            <a href="@Model.Tenant.IdCardImageUrl" target="_blank" class="w-full h-full block group relative">
+                                <img src="@Model.Tenant.IdCardImageUrl" alt="ID Card Front" class="w-full max-h-[180px] object-contain rounded-md" />
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                    <span class="material-symbols-outlined text-white text-3xl">zoom_in</span>
+                                </div>
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="flex flex-col items-center text-slate-400 py-4">
+                                <span class="material-symbols-outlined text-4xl mb-1">image_not_supported</span>
+                                <span class="text-xs">No front image</span>
                             </div>
-                        </a>
-                    }
-                    else
-                    {
-                        <div class="flex flex-col items-center text-slate-400">
-                            <span class="material-symbols-outlined text-5xl mb-2">image_not_supported</span>
-                            <span class="text-xs">No image available</span>
-                        </div>
-                    }
+                        }
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 dark:text-text-secondary uppercase tracking-wider mb-1.5">Back Side</p>
+                    <div class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-border-dark rounded-lg overflow-hidden p-2 min-h-[140px]">
+                        @if (!string.IsNullOrEmpty(Model.Tenant.IdCardBackImageUrl))
+                        {
+                            <a href="@Model.Tenant.IdCardBackImageUrl" target="_blank" class="w-full h-full block group relative">
+                                <img src="@Model.Tenant.IdCardBackImageUrl" alt="ID Card Back" class="w-full max-h-[180px] object-contain rounded-md" />
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                    <span class="material-symbols-outlined text-white text-3xl">zoom_in</span>
+                                </div>
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="flex flex-col items-center text-slate-400 py-4">
+                                <span class="material-symbols-outlined text-4xl mb-1">image_not_supported</span>
+                                <span class="text-xs">No back image</span>
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
