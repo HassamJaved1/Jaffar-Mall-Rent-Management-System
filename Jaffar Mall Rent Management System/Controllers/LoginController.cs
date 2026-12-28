@@ -1,6 +1,5 @@
-﻿using Jaffar_Mall_Rent_Management_System.Models.ViewModels;
+using Jaffar_Mall_Rent_Management_System.Models.ViewModels;
 using Jaffar_Mall_Rent_Management_System.Services;
-using Jaffar_Mall_Rent_Management_System.Utilities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -58,8 +57,10 @@ namespace Jaffar_Mall_Rent_Management_System.Controllers
                 principal,
                 new AuthenticationProperties
                 {
-                    IsPersistent = false,
-                    ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
+                    IsPersistent = model.RememberMe,
+                    ExpiresUtc = model.RememberMe
+                        ? DateTimeOffset.UtcNow.AddDays(15)
+                        : DateTimeOffset.UtcNow.AddHours(8)
                 });
 
             // login success, redirect

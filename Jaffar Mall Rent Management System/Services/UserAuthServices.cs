@@ -101,7 +101,7 @@ namespace Jaffar_Mall_Rent_Management_System.Services
 
                 var rowsAffected = await _userAuthRepository.UpdatePasswordAsync(authResult.Data, PasswordHasher.HashPassword(newPassword));
 
-                return new BackendResponse<bool> // Invalid credentials
+                return new BackendResponse<bool> 
                 {
                     Message = rowsAffected > 0 ? "The password has been updated successfully" : "Unable to update password",
                     Data = rowsAffected > 0 ? true : false,

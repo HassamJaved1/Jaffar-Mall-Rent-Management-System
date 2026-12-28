@@ -1,0 +1,91 @@
+@model Jaffar_Mall_Rent_Management_System.Models.ViewModels.ChangePasswordViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<!-- Header -->
+<header class="h-16 flex items-center justify-between px-6 border-b border-[#293038] bg-background-dark shrink-0 z-20">
+    <div class="flex items-center gap-4">
+        <h2 class="text-lg font-bold text-white">Settings</h2>
+    </div>
+</header>
+
+<!-- Content -->
+<div class="flex-1 overflow-y-auto p-6 scroll-smooth">
+    <div class="max-w-2xl mx-auto space-y-6 pb-10">
+        <!-- Account Info -->
+        <div class="bg-[#1e252b] rounded-xl border border-[#293038] p-6">
+            <h3 class="text-white text-base font-bold mb-1">Account</h3>
+            <p class="text-xs text-[#9dabb8] mb-4">Currently signed in as <span class="text-white font-semibold">@(User?.Identity?.Name ?? "Unknown")</span>.</p>
+        </div>
+
+        <!-- Change Password Card -->
+        <div class="bg-[#1e252b] rounded-xl border border-[#293038] p-6">
+            <div class="mb-6">
+                <h3 class="text-white text-base font-bold">Change Password</h3>
+                <p class="text-xs text-[#9dabb8] mt-1">Update your login password to keep your account secure.</p>
+            </div>
+
+            @if (TempData["SuccessMessage"] is string successMsg)
+            {
+                <div role="status" class="mb-6 flex items-start gap-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
+                    <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">check_circle</span>
+                    <span>@successMsg</span>
+                </div>
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                var generalErrors = ViewData.ModelState[string.Empty]?.Errors;
+                if (generalErrors != null && generalErrors.Count > 0)
+                {
+                    <div role="alert" class="mb-6 flex items-start gap-3 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                        <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">error</span>
+                        <div class="flex flex-col gap-1">
+                            @foreach (var err in generalErrors)
+                            {
+                                <span>@err.ErrorMessage</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+
+            <form asp-controller="Settings" asp-action="ChangePassword" method="post" class="space-y-5">
+                <div>
+                    <label asp-for="CurrentPassword" class="block text-sm font-medium text-[#9dabb8] mb-1"></label>
+                    <input asp-for="CurrentPassword" type="password" autocomplete="current-password"
+                           class="block w-full rounded-lg border-0 py-2.5 px-3 bg-[#293038] text-white placeholder-[#9dabb8] focus:ring-2 focus:ring-primary sm:text-sm"
+                           placeholder="" />
+                    <span asp-validation-for="CurrentPassword" class="mt-1 block text-xs text-red-400"></span>
+                </div>
+
+                <div>
+                    <label asp-for="NewPassword" class="block text-sm font-medium text-[#9dabb8] mb-1"></label>
+                    <input asp-for="NewPassword" type="password" autocomplete="new-password"
+                           class="block w-full rounded-lg border-0 py-2.5 px-3 bg-[#293038] text-white placeholder-[#9dabb8] focus:ring-2 focus:ring-primary sm:text-sm"
+                           placeholder="" />
+                    <span asp-validation-for="NewPassword" class="mt-1 block text-xs text-red-400"></span>
+                </div>
+
+                <div>
+                    <label asp-for="ConfirmPassword" class="block text-sm font-medium text-[#9dabb8] mb-1"></label>
+                    <input asp-for="ConfirmPassword" type="password" autocomplete="new-password"
+                           class="block w-full rounded-lg border-0 py-2.5 px-3 bg-[#293038] text-white placeholder-[#9dabb8] focus:ring-2 focus:ring-primary sm:text-sm"
+                           placeholder="" />
+                    <span asp-validation-for="ConfirmPassword" class="mt-1 block text-xs text-red-400"></span>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="bg-primary hover:bg-primary/90 text-white font-semibold py-2.5 px-6 rounded-lg transition-colors shadow-lg shadow-primary/20">
+                        Update Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

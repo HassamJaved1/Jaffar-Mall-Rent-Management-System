@@ -1,8 +1,13 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
 <!DOCTYPE html>
 <html class="dark" lang="en">
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="csrf-token" content="@csrfToken" />
     <title>@ViewData["Title"] - RentManager</title>
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect" />
@@ -145,7 +150,7 @@
                 <div class="flex flex-col gap-4">
                     <div class="px-3">
                         <p class="text-xs font-bold text-[#9dabb8] uppercase tracking-wider mb-2">System</p>
-                        <a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#293038] text-[#9dabb8] hover:text-white transition-colors mb-1" href="#">
+                        <a asp-controller="Settings" asp-action="Index" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#293038] text-[#9dabb8] hover:text-white transition-colors mb-1">
                             <span class="material-symbols-outlined">settings</span>
                             <p class="text-sm font-medium leading-normal">Settings</p>
                         </a>
@@ -162,7 +167,7 @@
                                 <span class="material-symbols-outlined text-[#9dabb8]">person</span>
                             </div>
                             <div>
-                                <p class="text-sm font-bold text-white">Admin User</p>
+                                <p class="text-sm font-bold text-white">@(User?.Identity?.Name ?? "User")</p>
                                 <p class="text-xs text-[#9dabb8]">Manager</p>
                             </div>
                         </div>
@@ -220,6 +225,28 @@
                 }
             });
         });
+        // Automatically attach CSRF token header to same-origin mutating fetch requests
+        (function () {
+            const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            if (!metaToken || !window.fetch) return;
+            const originalFetch = window.fetch;
+            window.fetch = function (input, init) {
+                const options = init ? { ...init } : {};
+                const method = (options.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+                if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && method !== 'TRACE') {
+                    const urlStr = typeof input === 'string' ? input : (input instanceof Request ? input.url : input.toString());
+                    const isSameOrigin = urlStr.startsWith('/') || urlStr.startsWith(window.location.origin);
+                    if (isSameOrigin) {
+                        const headers = new Headers(options.headers || (input instanceof Request ? input.headers : undefined));
+                        if (!headers.has('RequestVerificationToken')) {
+                            headers.set('RequestVerificationToken', metaToken);
+                        }
+                        options.headers = headers;
+                    }
+                }
+                return originalFetch.call(this, input, options);
+            };
+        })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
