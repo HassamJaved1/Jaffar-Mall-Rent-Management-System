@@ -118,16 +118,16 @@
             const query = searchInput.value;
             if (query) url.searchParams.set('search', query);
             
-            const type = document.getElementById('filterType').value;
+            const type = document.getElementById('filterType')?.value;
             if (type) url.searchParams.set('type', type);
 
-            const status = document.getElementById('filterStatus').value;
+            const status = document.getElementById('filterStatus')?.value;
             if (status) url.searchParams.set('status', status);
 
-            const payment = document.getElementById('filterPayment').value;
+            const payment = document.getElementById('filterPayment')?.value;
             if (payment) url.searchParams.set('payment', payment);
 
-            const sort = document.getElementById('filterSort').value;
+            const sort = document.getElementById('filterSort')?.value;
             if (sort) url.searchParams.set('sort', sort);
 
             url.searchParams.set('page', 1);
@@ -146,10 +146,10 @@
         }
 
         // Add event listeners for filters
-        document.getElementById('filterType').addEventListener('change', performSearch);
-        document.getElementById('filterStatus').addEventListener('change', performSearch);
-        document.getElementById('filterPayment').addEventListener('change', performSearch);
-        document.getElementById('filterSort').addEventListener('change', performSearch);
+        document.getElementById('filterType')?.addEventListener('change', performSearch);
+        document.getElementById('filterStatus')?.addEventListener('change', performSearch);
+        document.getElementById('filterPayment')?.addEventListener('change', performSearch);
+        document.getElementById('filterSort')?.addEventListener('change', performSearch);
 
         let currentOpenDropdown = null;
         window.toggleDropdown = function(event, id) {

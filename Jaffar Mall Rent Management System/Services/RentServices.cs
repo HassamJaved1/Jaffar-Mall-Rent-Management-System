@@ -134,6 +134,7 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                         initialRent = Math.Round(initialRent, 2);
                     }
 
+                    int totalLeaseMonths = lease.Months > 0 ? lease.Months : int.MaxValue;
                     int expectedIntervals = 0;
                     decimal totalExpected = 0;
                     var candidateDate = startDate;
@@ -141,10 +142,17 @@ namespace Jaffar_Mall_Rent_Management_System.Services
 
                     while (true)
                     {
-                        currentExpectedIntervalRent = 0;
-                        for (int m = 0; m < rentDueMonths; m++)
+                        int intervalStartMonth = expectedIntervals * rentDueMonths;
+                        if (intervalStartMonth >= totalLeaseMonths)
                         {
-                            int monthIndex = expectedIntervals * rentDueMonths + m;
+                            break;
+                        }
+
+                        int monthsInThisInterval = Math.Min(rentDueMonths, totalLeaseMonths - intervalStartMonth);
+                        currentExpectedIntervalRent = 0;
+                        for (int m = 0; m < monthsInThisInterval; m++)
+                        {
+                            int monthIndex = intervalStartMonth + m;
                             int increments = 0;
                             if (lease.IncrementMonths > 0 && lease.IncrementPercentage > 0)
                             {
@@ -157,14 +165,17 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                             }
                             currentExpectedIntervalRent += monthRent;
                         }
-                        
+
                         expectedIntervals++;
                         totalExpected += currentExpectedIntervalRent;
-                        
-                        candidateDate = startDate.AddMonths(expectedIntervals * rentDueMonths);
-                        if (candidateDate > today || (lease.EndDate.HasValue && candidateDate > lease.EndDate.Value))
+
+                        int coveredMonths = intervalStartMonth + monthsInThisInterval;
+                        candidateDate = startDate.AddMonths(coveredMonths);
+                        if (coveredMonths >= totalLeaseMonths ||
+                            candidateDate > today ||
+                            (lease.EndDate.HasValue && candidateDate > lease.EndDate.Value))
                         {
-                             break;
+                            break;
                         }
                     }
 
@@ -179,10 +190,17 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                     {
                         while (true)
                         {
-                            decimal currentIntervalRent = 0;
-                            for (int m = 0; m < rentDueMonths; m++)
+                            int intervalStartMonth = intervalsPaid * rentDueMonths;
+                            if (intervalStartMonth >= totalLeaseMonths)
                             {
-                                int monthIndex = intervalsPaid * rentDueMonths + m;
+                                break;
+                            }
+
+                            int monthsInThisInterval = Math.Min(rentDueMonths, totalLeaseMonths - intervalStartMonth);
+                            decimal currentIntervalRent = 0;
+                            for (int m = 0; m < monthsInThisInterval; m++)
+                            {
+                                int monthIndex = intervalStartMonth + m;
                                 int increments = 0;
                                 if (lease.IncrementMonths > 0 && lease.IncrementPercentage > 0)
                                 {
@@ -218,7 +236,14 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                     // 5. Balance
                     decimal balance = totalExpected - totalPaid;
 
-                    var earliestUnpaidDueDate = startDate.AddMonths(rentDueMonths * (intervalsPaid + 1));
+                    int nextDueOffsetMonths = lease.Months > 0
+                        ? Math.Min(rentDueMonths * (intervalsPaid + 1), lease.Months)
+                        : rentDueMonths * (intervalsPaid + 1);
+                    var earliestUnpaidDueDate = startDate.AddMonths(nextDueOffsetMonths);
+                    if (lease.EndDate.HasValue && earliestUnpaidDueDate > lease.EndDate.Value)
+                    {
+                        earliestUnpaidDueDate = lease.EndDate.Value;
+                    }
 
                     // Calculation for Next Collection Deadline
                     var nextRentDueDate = startDate.AddMonths(rentDueMonths);

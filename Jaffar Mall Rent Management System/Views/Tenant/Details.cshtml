@@ -10,9 +10,9 @@
             <p class="text-slate-500 dark:text-text-secondary text-sm mt-1">Phone: @Model.Tenant.Phone_No | Email: @(string.IsNullOrEmpty(Model.Tenant.Email) ? "N/A" : Model.Tenant.Email)</p>
         </div>
         <div class="flex gap-3">
-            <button onclick="window.history.back()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-border-dark text-slate-700 dark:text-white font-bold text-sm hover:bg-slate-100 dark:hover:bg-surface-dark transition-colors">
-                <span class="material-symbols-outlined align-middle text[18px] mr-1">arrow_back</span> Back
-            </button>
+            <a asp-controller="Tenant" asp-action="Index" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-border-dark text-slate-700 dark:text-white font-bold text-sm hover:bg-slate-100 dark:hover:bg-surface-dark transition-colors">
+                <span class="material-symbols-outlined align-middle text-[18px] mr-1">arrow_back</span> Back
+            </a>
             <a href="/Tenant/EditTenant/@Model.Tenant.Id" class="px-4 py-2 rounded-lg bg-primary hover:bg-blue-600 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">edit</span> Edit Tenant
             </a>

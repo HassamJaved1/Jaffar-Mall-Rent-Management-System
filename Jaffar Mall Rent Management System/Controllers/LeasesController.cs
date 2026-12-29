@@ -46,9 +46,9 @@ namespace Jaffar_Mall_Rent_Management_System.Controllers
                 }
             }
 
-            // Set defaults if needed
-            if (lease.Status == 0) lease.Status = LeaseStatus.Pending;
-            lease.AddedBy = "Admin User"; // Placeholder for now
+            // New leases must always start as Active
+            lease.Status = LeaseStatus.Active;
+            lease.AddedBy = User?.Identity?.Name ?? "Admin User";
 
             var result = await _leaseServices.AddLeaseAsync(lease);
             

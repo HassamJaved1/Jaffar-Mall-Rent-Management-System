@@ -120,16 +120,22 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                             initialRent = Math.Round(initialRent, 2);
                         }
 
-                        // 2. Iteratively calculate expected rent for each interval
+                        // 2. Iteratively calculate expected rent for each interval (capping partial final cycle)
+                        int totalLeaseMonths = lease.Months > 0 ? lease.Months : int.MaxValue;
                         decimal accumulatedExpectedRent = 0;
 
                         while (true)
                         {
+                            int intervalStartMonth = intervalsPaid * rentDueMonths;
+                            if (intervalStartMonth >= totalLeaseMonths)
+                                break;
+
+                            int monthsInThisInterval = Math.Min(rentDueMonths, totalLeaseMonths - intervalStartMonth);
                             decimal currentIntervalRent = 0;
                             // Calculate rent for all months inside this interval
-                            for (int m = 0; m < rentDueMonths; m++)
+                            for (int m = 0; m < monthsInThisInterval; m++)
                             {
-                                int monthIndex = intervalsPaid * rentDueMonths + m;
+                                int monthIndex = intervalStartMonth + m;
                                 int increments = 0;
                                 if (lease.IncrementMonths > 0 && lease.IncrementPercentage > 0)
                                 {
@@ -164,10 +170,17 @@ namespace Jaffar_Mall_Rent_Management_System.Services
                     {
                         continue; // If rent is 0, nothing to do
                     }
-                    var earliestUnpaidDate = startDate.AddMonths(rentDueMonths * (intervalsPaid + 1));
 
-                    if (lease.EndDate.HasValue && earliestUnpaidDate > lease.EndDate.Value) 
-                        continue; // Fully paid up to lease end
+                    if (lease.Months > 0 && intervalsPaid * rentDueMonths >= lease.Months)
+                        continue; // Fully paid up to lease duration
+
+                    int unpaidEndOffset = lease.Months > 0
+                        ? Math.Min(rentDueMonths * (intervalsPaid + 1), lease.Months)
+                        : rentDueMonths * (intervalsPaid + 1);
+                    var earliestUnpaidDate = startDate.AddMonths(unpaidEndOffset);
+
+                    if (lease.EndDate.HasValue && earliestUnpaidDate > lease.EndDate.Value)
+                        earliestUnpaidDate = lease.EndDate.Value;
 
                     // Use .Date to ignore time components for logic comparison
                     DateTime todayDate = today.Date;
